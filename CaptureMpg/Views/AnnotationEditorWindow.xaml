@@ -1,0 +1,220 @@
+<Window x:Class="CaptureMpg.Views.AnnotationEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CaptureMpg — Editor de captura"
+        Width="1120"
+        Height="740"
+        MinWidth="820"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F172A"
+        Foreground="#F8FAFC"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <Style x:Key="ToolBtnStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="11,7"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#0284C7"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#38BDF8"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionBtnStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtnStyle" TargetType="Button" BasedOn="{StaticResource ActionBtnStyle}">
+            <Setter Property="Background" Value="#0284C7"/>
+            <Setter Property="BorderBrush" Value="#38BDF8"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style x:Key="SuccessBtnStyle" TargetType="Button" BasedOn="{StaticResource ActionBtnStyle}">
+            <Setter Property="Background" Value="#059669"/>
+            <Setter Property="BorderBrush" Value="#34D399"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style x:Key="ColorSwatchStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid>
+                            <Ellipse x:Name="Ring" Stroke="Transparent" StrokeThickness="2.5"/>
+                            <Ellipse Margin="3" Fill="{TemplateBinding Background}" Stroke="#475569" StrokeThickness="1"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="Stroke" Value="#F8FAFC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Toolbar -->
+        <Border Grid.Row="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="14,10">
+            <DockPanel LastChildFill="False">
+                <!-- Left: Drawing Tools -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <RadioButton x:Name="BtnSelect" Content="Mover" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" Click="ToolButton_Click" Tag="Select" ToolTip="Seleccionar y mover anotaciones (Supr para borrar)"/>
+                    <RadioButton x:Name="BtnArrow" Content="➜ Flecha" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" IsChecked="True" Click="ToolButton_Click" Tag="Arrow" ToolTip="Marcar un detalle con una flecha"/>
+                    <RadioButton x:Name="BtnBlur" Content="💧 Difuminar" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" Click="ToolButton_Click" Tag="Blur" ToolTip="Difuminar datos privados"/>
+                    <RadioButton x:Name="BtnPixelate" Content="▦ Pixelar" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" Click="ToolButton_Click" Tag="Pixelate" ToolTip="Pixelar datos privados"/>
+                    <RadioButton x:Name="BtnRect" Content="▭ Marco" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" Click="ToolButton_Click" Tag="Rectangle"/>
+                    <RadioButton x:Name="BtnHighlight" Content="🖍 Resaltar" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" Click="ToolButton_Click" Tag="Highlight"/>
+                    <RadioButton x:Name="BtnPen" Content="✎ Lápiz" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" Click="ToolButton_Click" Tag="Pen"/>
+                    <RadioButton x:Name="BtnText" Content="T Texto" GroupName="Tool" Style="{StaticResource ToolBtnStyle}" Click="ToolButton_Click" Tag="Text"/>
+
+                    <Border Width="1" Height="24" Background="#334155" Margin="8,0,10,0"/>
+
+                    <!-- Color Swatches -->
+                    <RadioButton Background="#EF4444" GroupName="Color" Style="{StaticResource ColorSwatchStyle}" IsChecked="True" Click="ColorSwatch_Click" Tag="#EF4444"/>
+                    <RadioButton Background="#F59E0B" GroupName="Color" Style="{StaticResource ColorSwatchStyle}" Click="ColorSwatch_Click" Tag="#F59E0B"/>
+                    <RadioButton Background="#38BDF8" GroupName="Color" Style="{StaticResource ColorSwatchStyle}" Click="ColorSwatch_Click" Tag="#38BDF8"/>
+                    <RadioButton Background="#10B981" GroupName="Color" Style="{StaticResource ColorSwatchStyle}" Click="ColorSwatch_Click" Tag="#10B981"/>
+                    <RadioButton Background="#FFFFFF" GroupName="Color" Style="{StaticResource ColorSwatchStyle}" Click="ColorSwatch_Click" Tag="#FFFFFF"/>
+                    <RadioButton Background="#0F172A" GroupName="Color" Style="{StaticResource ColorSwatchStyle}" Click="ColorSwatch_Click" Tag="#0F172A"/>
+
+                    <Border Width="1" Height="24" Background="#334155" Margin="6,0,10,0"/>
+
+                    <!-- Size / Blur intensity -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtStrengthLabel" Text="Grosor:" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <Slider x:Name="SliderSize" Minimum="2" Maximum="28" Value="5" Width="80" VerticalAlignment="Center" ValueChanged="SliderSize_ValueChanged"/>
+                        <TextBlock x:Name="TxtSizeValue" Text="5" Foreground="#E2E8F0" FontSize="12" Width="22" Margin="4,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right: History + Export Actions -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button x:Name="BtnUndo" Content="↶ Deshacer" Style="{StaticResource ActionBtnStyle}" Click="BtnUndo_Click" ToolTip="Ctrl+Z"/>
+                    <Button x:Name="BtnRedo" Content="↷ Rehacer" Style="{StaticResource ActionBtnStyle}" Click="BtnRedo_Click" ToolTip="Ctrl+Y"/>
+                    <Button x:Name="BtnClear" Content="Limpiar" Style="{StaticResource ActionBtnStyle}" Click="BtnClear_Click"/>
+
+                    <Border Width="1" Height="24" Background="#334155" Margin="4,0,10,0"/>
+
+                    <Button x:Name="BtnCopyPng" Content="📋 Copiar PNG" Style="{StaticResource PrimaryBtnStyle}" Click="BtnCopyPng_Click" ToolTip="Copiar imagen al portapapeles (Ctrl+C)"/>
+                    <Button x:Name="BtnSavePng" Content="💾 Guardar PNG" Style="{StaticResource SuccessBtnStyle}" Click="BtnSavePng_Click" ToolTip="Guardar automáticamente en Imágenes\CaptureMpg (Ctrl+S)"/>
+                    <Button x:Name="BtnSaveAs" Content="Guardar como…" Style="{StaticResource ActionBtnStyle}" Click="BtnSaveAs_Click" Margin="0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Image Canvas Area -->
+        <Grid Grid.Row="1" Background="#0B1120">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="24">
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                        BorderBrush="#334155" BorderThickness="1" CornerRadius="4">
+                    <Border.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="6" Opacity="0.55"/>
+                    </Border.Effect>
+                    <Image x:Name="PreviewImage"
+                           Stretch="Uniform"
+                           MaxWidth="1600"
+                           MaxHeight="1000"
+                           SnapsToDevicePixels="True"
+                           Cursor="Cross"
+                           MouseLeftButtonDown="PreviewImage_MouseLeftButtonDown"
+                           MouseMove="PreviewImage_MouseMove"
+                           MouseLeftButtonUp="PreviewImage_MouseLeftButtonUp"/>
+                </Border>
+            </ScrollViewer>
+
+            <!-- Floating Toast Notification -->
+            <Border x:Name="ToastBanner"
+                    Visibility="Collapsed"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,22"
+                    Background="#E6059669"
+                    BorderBrush="#34D399"
+                    BorderThickness="1"
+                    CornerRadius="20"
+                    Padding="18,9">
+                <TextBlock x:Name="ToastText" Text="Listo" Foreground="White" FontWeight="SemiBold" FontSize="13"/>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="2" Background="#111827" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="14,7">
+            <DockPanel>
+                <TextBlock x:Name="TxtDimensions" DockPanel.Dock="Left" Foreground="#94A3B8" FontSize="12"/>
+                <TextBlock Text="Tip: Dibuja una flecha o arrastra 'Difuminar' sobre contraseñas y correos · Supr borra el elemento seleccionado"
+                           DockPanel.Dock="Right" Foreground="#64748B" FontSize="12" HorizontalAlignment="Right"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

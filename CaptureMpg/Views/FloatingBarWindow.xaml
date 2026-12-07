@@ -1,0 +1,192 @@
+<Window x:Class="CaptureMpg.Views.FloatingBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CaptureMpg"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="True"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <Style x:Key="PillBtnStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="#F1F5F9"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="11,7"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#334155"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RecordBtnStyle" TargetType="Button" BasedOn="{StaticResource PillBtnStyle}">
+            <Setter Property="Background" Value="#991B1B"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="10">
+        <!-- Main Floating Pill Bar -->
+        <Border Background="#EB0F172A"
+                BorderBrush="#475569"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="8,6"
+                MouseLeftButtonDown="Bar_MouseLeftButtonDown">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="4" Opacity="0.55"/>
+            </Border.Effect>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Grip & Brand -->
+                <TextBlock Text="⋮⋮" Foreground="#64748B" FontSize="14" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="4,0,6,0" Cursor="SizeAll"
+                           ToolTip="Arrastra para mover la barra"/>
+                <TextBlock Text="CaptureMpg" Foreground="#38BDF8" FontSize="12.5" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+
+                <Border Width="1" Height="22" Background="#334155" Margin="2,0,6,0"/>
+
+                <!-- Screenshot Controls -->
+                <Button x:Name="BtnCaptureArea" Content="✂ Área" Style="{StaticResource PillBtnStyle}"
+                        Click="BtnCaptureArea_Click" ToolTip="Seleccionar área de pantalla (Ctrl+Shift+A)"/>
+                <Button x:Name="BtnCaptureScreen" Content="🖥 Pantalla" Style="{StaticResource PillBtnStyle}"
+                        Click="BtnCaptureScreen_Click" ToolTip="Capturar pantalla completa"/>
+
+                <Border Width="1" Height="22" Background="#334155" Margin="6,0"/>
+
+                <!-- Recording Controls (Idle vs Recording) -->
+                <StackPanel x:Name="PanelIdleRecord" Orientation="Horizontal">
+                    <Button x:Name="BtnToggleRecordPanel" Content="⏺ Grabar MPG" Style="{StaticResource PillBtnStyle}"
+                            Click="BtnToggleRecordPanel_Click" ToolTip="Configurar monitores y audio para grabar en .mpg (Ctrl+Shift+R)"/>
+                </StackPanel>
+
+                <StackPanel x:Name="PanelActiveRecord" Orientation="Horizontal" Visibility="Collapsed">
+                    <Ellipse Width="9" Height="9" Fill="#EF4444" VerticalAlignment="Center" Margin="6,0,5,0"/>
+                    <TextBlock x:Name="TxtRecordTimer" Text="00:00" Foreground="#FCA5A5" FontWeight="Bold"
+                               FontSize="12.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Button x:Name="BtnStopRecord" Content="⏹ Detener MPG" Style="{StaticResource RecordBtnStyle}"
+                            Click="BtnStopRecord_Click"/>
+                </StackPanel>
+
+                <Border Width="1" Height="22" Background="#334155" Margin="6,0"/>
+
+                <!-- Utility Buttons -->
+                <Button Content="📁" Style="{StaticResource PillBtnStyle}" Padding="8,7"
+                        Click="BtnOpenFolder_Click" ToolTip="Abrir carpeta de capturas y videos"/>
+                <Button Content="—" Style="{StaticResource PillBtnStyle}" Padding="8,7"
+                        Click="BtnMinimizeToTray_Click" ToolTip="Ocultar en bandeja del sistema"/>
+                <Button Content="✕" Style="{StaticResource PillBtnStyle}" Padding="8,7"
+                        Click="BtnExit_Click" ToolTip="Cerrar CaptureMpg"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Expandable Recording Setup Drawer -->
+        <Border x:Name="RecordingDrawer"
+                Visibility="Collapsed"
+                Margin="0,8,0,0"
+                Background="#F20F172A"
+                BorderBrush="#475569"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="16,14"
+                Width="440"
+                HorizontalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="5" Opacity="0.6"/>
+            </Border.Effect>
+
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock Text="Grabación de pantalla completa (.mpg)" Foreground="#F8FAFC"
+                               FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <Button Content="↻ Actualizar dispositivos" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                            Style="{StaticResource PillBtnStyle}" Padding="8,4" FontSize="11.5"
+                            Click="BtnRefreshDevices_Click"/>
+                </DockPanel>
+
+                <!-- Monitors Selection -->
+                <TextBlock Text="Monitores a grabar:" Foreground="#94A3B8" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <Border Background="#1E293B" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                    <StackPanel x:Name="MonitorsListPanel"/>
+                </Border>
+
+                <!-- System Audio -->
+                <TextBlock Text="Audio del sistema (Loopback):" Foreground="#94A3B8" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <Border Background="#1E293B" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                    <StackPanel>
+                        <CheckBox x:Name="ChkSystemAudio" Content="Capturar audio del sistema"
+                                  IsChecked="True" Foreground="#F1F5F9" FontSize="12.5" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="CmbOutputDevices" FontSize="12"
+                                  IsEnabled="{Binding IsChecked, ElementName=ChkSystemAudio}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Input Audio Devices -->
+                <TextBlock Text="Dispositivos de entrada (Micrófonos / Línea):" Foreground="#94A3B8" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <Border Background="#1E293B" CornerRadius="8" Padding="10,8" Margin="0,0,0,12" MaxHeight="135">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="InputDevicesListPanel"/>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Start / Cancel -->
+                <DockPanel>
+                    <Button Content="Cancelar" Style="{StaticResource PillBtnStyle}" DockPanel.Dock="Left"
+                            Click="BtnToggleRecordPanel_Click"/>
+                    <Button x:Name="BtnStartMpgRecording" Content="⏺ Iniciar grabación .MPG"
+                            Background="#DC2626" Foreground="White" FontWeight="Bold" FontSize="13"
+                            Padding="16,9" Cursor="Hand" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                            Click="BtnStartMpgRecording_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#EF4444"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Compact Toast Notification below bar -->
+        <Border x:Name="BarToast"
+                Visibility="Collapsed"
+                Margin="0,8,0,0"
+                Background="#EE065F46"
+                BorderBrush="#34D399"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,8"
+                HorizontalAlignment="Center"
+                Cursor="Hand"
+                MouseLeftButtonDown="BarToast_MouseLeftButtonDown">
+            <TextBlock x:Name="BarToastText" Foreground="White" FontSize="12.5" FontWeight="SemiBold"/>
+        </Border>
+    </StackPanel>
+</Window>

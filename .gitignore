@@ -1,0 +1,28 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+dist/
+TestResults/
+
+# CaptureMpg generated test & media artifacts
+verify_output/
+*.mpg
+*.wav
+*.tmp
+
+# Keep documentation visual showcase assets
+!docs/assets/
+!docs/assets/*.png
+
+# OS & Editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.log
